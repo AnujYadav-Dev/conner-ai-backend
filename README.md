@@ -137,7 +137,3 @@ Note: The handler sets permissive CORS headers (`*`) and supports `OPTIONS` pref
 - 500: "Server not configured" → Ensure `CONNER_API_KEY` is set in your environment.
 - 405: Ensure you are using `POST`.
 - CORS errors locally → Use `vercel dev` (it sets headers correctly) or ensure your dev runner forwards `OPTIONS` and includes the CORS headers.
-
-## License
-
-This backend inherits the repository’s overall license (see root `README.md` if present).
