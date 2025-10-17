@@ -1,0 +1,143 @@
+# Conner Backend
+
+A lightweight serverless backend that exposes a single chat completion endpoint powered by Google Generative AI (Gemini).
+
+This backend is structured as a serverless function (e.g., Vercel/Netlify/Cloudflare). The primary entrypoint is `api/chat.js`.
+
+## Stack
+
+- Runtime: Node.js (ES Modules)
+- AI SDK: `@google/generative-ai`
+- Hosting: Designed for serverless platforms (verified with Vercel).
+
+## Directory
+
+- `api/chat.js` — HTTP handler for `POST /api/chat`
+- `package.json` — Backend dependencies
+
+## Requirements
+
+- Node.js 18+ (recommended 20+)
+- NPM 9+
+- A Google Generative AI API key with access to `gemini-2.5-flash`
+
+## Environment Variables
+
+- `CONNER_API_KEY` — Required. Google Generative AI API key.
+
+You can obtain an API key from Google AI Studio. Keep this secret; never commit it to version control.
+
+## Local Development
+
+Install dependencies:
+
+```bash
+cd backend
+npm install
+```
+
+### Option A: Run with Vercel (recommended)
+
+This project follows the Vercel serverless convention (`api/` directory).
+
+1. Install Vercel CLI:
+   ```bash
+   npm i -g vercel
+   ```
+2. Create a local `.env` file (or set env in Vercel):
+   ```bash
+   # backend/.env.local (Vercel automatically loads this in vercel dev)
+   CONNER_API_KEY=your_google_generative_ai_key
+   ```
+3. Start the dev server:
+   ```bash
+   vercel dev
+   ```
+4. Test the endpoint:
+   ```bash
+   curl -X POST http://localhost:3000/api/chat \
+     -H "Content-Type: application/json" \
+     -d '{
+       "message": "Hello!",
+       "contextWindow": [
+         {"role": "user", "content": "You are Conner."}
+       ]
+     }'
+   ```
+
+### Option B: Other serverless platforms
+
+Copy the `api/chat.js` handler into your platform’s function format:
+
+- Ensure the request body is parsed as JSON.
+- Forward `POST` requests to the handler.
+- Configure `CONNER_API_KEY` in your platform’s environment settings.
+
+Note: The handler sets permissive CORS headers (`*`) and supports `OPTIONS` preflight.
+
+## API Reference
+
+### POST `/api/chat`
+
+- **Description**: Generates a model response for the provided user message. Supports optional short-term history via `contextWindow`.
+- **Content-Type**: `application/json`
+
+#### Request Body
+
+```json
+{
+  "message": "Your prompt to the assistant",
+  "contextWindow": [
+    { "role": "user", "content": "previous message" },
+    { "role": "assistant", "content": "previous reply" }
+  ]
+}
+```
+
+- **message** (string, required): Current user input.
+- **contextWindow** (array, optional): Minimal history to provide context. Items must have `role` in {`user`, `assistant`} and `content` string. Internally mapped to the Gemini chat history format.
+
+#### Successful Response
+
+```json
+{
+  "success": true,
+  "message": "Model-generated text",
+  "timestamp": "2025-01-01T12:00:00.000Z"
+}
+```
+
+#### Error Responses
+
+- `400 { error: "Missing 'message' in body" }`
+- `405 { error: "Method not allowed" }`
+- `500 { error: "Server not configured" }` (if `CONNER_API_KEY` is missing)
+- `500 { success: false, error: "Upstream error" }` (unexpected failure)
+
+## Security Notes
+
+- Do not expose `CONNER_API_KEY` to the client. Keep it server-side only.
+- Consider adding origin allowlists and rate limiting in production.
+- PII: Avoid sending sensitive personal data in prompts where possible.
+
+## Model & Cost Considerations
+
+- Default model: `gemini-2.5-flash` (fast, cost-effective). You may switch models in `api/chat.js`.
+- Add basic truncation of `contextWindow` on the client to control token usage.
+
+## Deployment (Vercel)
+
+1. Push this repository to GitHub/GitLab/Bitbucket.
+2. Import the project in Vercel.
+3. Set `CONNER_API_KEY` in Project Settings → Environment Variables.
+4. Deploy. Your endpoint will be available at `https://<your-app>.vercel.app/api/chat`.
+
+## Troubleshooting
+
+- 500: "Server not configured" → Ensure `CONNER_API_KEY` is set in your environment.
+- 405: Ensure you are using `POST`.
+- CORS errors locally → Use `vercel dev` (it sets headers correctly) or ensure your dev runner forwards `OPTIONS` and includes the CORS headers.
+
+## License
+
+This backend inherits the repository’s overall license (see root `README.md` if present).
