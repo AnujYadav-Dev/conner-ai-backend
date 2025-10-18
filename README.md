@@ -75,7 +75,7 @@ Copy the `api/chat.js` handler into your platform’s function format:
 - Forward `POST` requests to the handler.
 - Configure `CONNER_API_KEY` in your platform’s environment settings.
 
-Note: The handler sets permissive CORS headers (`*`) and supports `OPTIONS` preflight.
+Note: The handler sets restrictive CORS headers for security, allowing only specific domains and localhost. Supports `OPTIONS` preflight.
 
 ## API Reference
 
@@ -132,8 +132,30 @@ The system automatically applies appropriate system prompts based on the selecte
 ## Security Notes
 
 - Do not expose `CONNER_API_KEY` to the client. Keep it server-side only.
-- Consider adding origin allowlists and rate limiting in production.
+- CORS is configured to only allow specific domains and localhost for security.
+- Consider adding rate limiting in production.
 - PII: Avoid sending sensitive personal data in prompts where possible.
+
+### CORS Configuration
+
+The API is configured to only accept requests from:
+
+- `http://localhost:3000` (Vite dev server)
+- `http://localhost:5173` (Vite dev server alternative)
+- `http://127.0.0.1:3000` (Local development)
+- `http://127.0.0.1:5173` (Local development)
+- Your production domains (update the `allowedOrigins` array)
+
+To add your domain, update the `allowedOrigins` array in `api/chat.js`:
+
+```javascript
+const allowedOrigins = [
+  "http://localhost:3000",
+  "http://localhost:5173",
+  "https://your-actual-domain.com", // Add your domain here
+  // ... other domains
+];
+```
 
 ## Model & Cost Considerations
 

@@ -6,10 +6,22 @@ import {
 } from "../utils/prompts.js";
 
 export default async function handler(req, res) {
-    // CORS for GitHub Pages
-    res.setHeader("Access-Control-Allow-Origin", "*");
+    // CORS configuration for specific domains and localhost
+    const allowedOrigins = [
+        'http://localhost:5173',
+        'http://127.0.0.1:5173',
+        'https://conner-ai.vercel.app'
+    ];
+
+    const origin = req.headers.origin;
+    if (allowedOrigins.includes(origin)) {
+        res.setHeader("Access-Control-Allow-Origin", origin);
+    }
+
     res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
     res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+
     if (req.method === "OPTIONS") return res.status(200).end();
 
     if (req.method !== "POST")

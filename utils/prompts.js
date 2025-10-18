@@ -20,7 +20,9 @@ export const updateSystemPromptForPersonality = (personality) => {
 
     const personalityGuidance = getPersonalityPrompt(personality);
 
-    return `${basePrompt} ${personalityGuidance}`;
+    const formattingInstructions = "\n\nWhen responding, use simple formatting to make your messages more readable and engaging:\n- Use **bold text** for emphasis on important points\n- Use *italics* for gentle emphasis or emotional tone\n- Use bullet points (-) for lists or multiple suggestions\n- Use numbered lists (1., 2., etc.) for step-by-step guidance\n- Use # for main headers, ## for subheaders, ### for sections, #### for subsections, ##### for smaller headings\n- Use `code` formatting for specific techniques or exercises\n- Use > for blockquotes to highlight important insights or quotes\n- Use ==highlighted text== to draw attention to key concepts\n- Use ~~strikethrough~~ to show what to avoid or what's no longer relevant\n- Use __underlined text__ for important call-to-actions\n- Use IMPORTANT, NOTE, TIP, WARNING, or CAUTION tags for special callouts\n- Use emojis sparingly in each and every response to add warmth and personality (😊, 💡, ⭐, etc.)";
+
+    return `${basePrompt} ${personalityGuidance}${formattingInstructions}`;
 };
 
 // Generate session summary prompt
