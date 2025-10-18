@@ -9,10 +9,12 @@ This backend is structured as a serverless function (e.g., Vercel/Netlify/Cloudf
 - Runtime: Node.js (ES Modules)
 - AI SDK: `@google/generative-ai`
 - Hosting: Designed for serverless platforms (verified with Vercel).
+- System Prompts: Integrated mental health-focused prompts with personality modes
 
 ## Directory
 
 - `api/chat.js` — HTTP handler for `POST /api/chat`
+- `utils/prompts.js` — System prompt utilities and personality modes
 - `package.json` — Backend dependencies
 
 ## Requirements
@@ -90,12 +92,24 @@ Note: The handler sets permissive CORS headers (`*`) and supports `OPTIONS` pref
   "contextWindow": [
     { "role": "user", "content": "previous message" },
     { "role": "assistant", "content": "previous reply" }
-  ]
+  ],
+  "personality": "supportive"
 }
 ```
 
 - **message** (string, required): Current user input.
 - **contextWindow** (array, optional): Minimal history to provide context. Items must have `role` in {`user`, `assistant`} and `content` string. Internally mapped to the Gemini chat history format.
+- **personality** (string, optional): AI personality mode. Options: `supportive`, `reflective`, `logical`. Defaults to `supportive`.
+
+### Personality Modes
+
+The backend supports three distinct AI personality modes:
+
+- **Supportive**: Warm, encouraging, and validating responses. Focuses on emotional support and gentle guidance.
+- **Reflective**: Thoughtful questions and deep insights. Helps users reflect on their feelings and thoughts.
+- **Logical**: Structured, analytical approach. Helps users think through situations systematically and rationally.
+
+The system automatically applies appropriate system prompts based on the selected personality mode to ensure consistent, contextually appropriate responses.
 
 #### Successful Response
 
@@ -103,7 +117,8 @@ Note: The handler sets permissive CORS headers (`*`) and supports `OPTIONS` pref
 {
   "success": true,
   "message": "Model-generated text",
-  "timestamp": "2025-01-01T12:00:00.000Z"
+  "timestamp": "2025-01-01T12:00:00.000Z",
+  "personality": "supportive"
 }
 ```
 

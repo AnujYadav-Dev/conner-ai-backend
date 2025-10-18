@@ -1,4 +1,9 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import {
+    processContextWindow,
+    extractPersonalityFromContext,
+    updateSystemPromptForPersonality
+} from "../utils/prompts.js";
 
 export default async function handler(req, res) {
     // CORS for GitHub Pages
@@ -11,7 +16,7 @@ export default async function handler(req, res) {
         return res.status(405).json({ error: "Method not allowed" });
 
     try {
-        const { message, contextWindow = [] } = req.body || {};
+        const { message, contextWindow = [], personality = 'supportive' } = req.body || {};
         if (!message || typeof message !== "string") {
             return res.status(400).json({ error: "Missing 'message' in body" });
         }
@@ -22,13 +27,13 @@ export default async function handler(req, res) {
         const genAI = new GoogleGenerativeAI(apiKey);
         const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
-        // Convert optional context into model history
-        const history = Array.isArray(contextWindow)
-            ? contextWindow
-                .filter((m) => m && m.role && m.content)
-                .map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }))
-            : [];
+        // Extract personality from context if not provided
+        const aiPersonality = personality || extractPersonalityFromContext(contextWindow);
 
+        // Process context window with system prompt based on personality
+        const history = processContextWindow(contextWindow, aiPersonality);
+
+        // Start chat with processed history
         const chat = model.startChat({ history });
         const result = await chat.sendMessage(message);
         const response = await result.response;
@@ -38,6 +43,7 @@ export default async function handler(req, res) {
             success: true,
             message: text,
             timestamp: new Date().toISOString(),
+            personality: aiPersonality, // Return the personality used
         });
     } catch (err) {
         console.error(err);
