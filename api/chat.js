@@ -46,6 +46,8 @@ export default async function handler(req, res) {
         const history = processContextWindow(contextWindow, aiPersonality);
 
         // Start chat with processed history
+        console.log("[Gemini API Request] History:", JSON.stringify(history, null, 2));
+        console.log("[Gemini API Request] User Message:", message);
         const chat = model.startChat({ history });
         const result = await chat.sendMessage(message);
         const response = await result.response;
